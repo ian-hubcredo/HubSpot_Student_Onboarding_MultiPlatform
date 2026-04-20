@@ -1,0 +1,752 @@
+{
+  "name": "HubSpot Student Onboarding with Multi-Platform Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "eventsUi": {
+          "eventValues": [
+            {
+              "name": "contact.propertyChange",
+              "property": "hs_list_memberships"
+            }
+          ]
+        },
+        "additionalFields": {}
+      },
+      "id": "046c12a1-da3e-4859-9df6-a31d728f1a5a",
+      "name": "Contact Added to List 480",
+      "type": "n8n-nodes-base.hubspotTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1344,
+        96
+      ],
+      "webhookId": "<REDACTED_WEBHOOK_ID>"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "contactId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.contactId }}"
+        },
+        "additionalFields": {}
+      },
+      "id": "903e6102-eea0-467a-a5a2-35ef64b93fb1",
+      "name": "Get Contact Details",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -1120,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "deal",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "includeAssociations": true
+        }
+      },
+      "id": "0c310fad-c779-46c9-ac56-721c0af36a68",
+      "name": "Get Associated Deal",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Airtable Base ID__>"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Airtable Table ID__>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Get Contact Details').item.json.properties.firstname }} {{ $('Get Contact Details').item.json.properties.lastname }}",
+            "email": "={{ $('Get Contact Details').item.json.properties.email }}",
+            "phone": "={{ $('Get Associated Deal').item.json.properties.phone }}",
+            "city": "={{ $('Get Associated Deal').item.json.properties.city }}",
+            "state": "={{ $('Get Associated Deal').item.json.properties.state }}",
+            "zip": "={{ $('Get Associated Deal').item.json.properties.zip }}",
+            "program_tier": "={{ $('Get Associated Deal').item.json.properties.program_tier }}",
+            "status": "Processing"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "zip",
+              "displayName": "zip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "program_tier",
+              "displayName": "program_tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "23b01b49-7af7-48d8-a28f-b4b1fe2812b2",
+      "name": "Upsert to Airtable",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        -672,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__School Community API Endpoint__>",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "<__PLACEHOLDER_VALUE__API Key or Bearer Token__>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Get Contact Details').item.json.properties.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fd494109-3429-4860-bf9b-1e9735204ab8",
+      "name": "Invite to School Community",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('Invite to School Community').item.json.statusCode }}",
+              "rightValue": "200",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "id-2",
+              "leftValue": "={{ $('Invite to School Community').item.json.statusCode }}",
+              "rightValue": "201",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "f209c3a1-5678-486b-9f2e-ba1400acbfe3",
+      "name": "Check School Invite Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Base ID from Upsert to Airtable node__>"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Table ID from Upsert to Airtable node__>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Upsert to Airtable').item.json.id }}",
+            "Status": "Error-School",
+            "Error Message": "={{ $('Invite to School Community').item.json.error || $('Invite to School Community').item.json.message || 'School invite failed' }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "b78a9251-6e72-4c1e-862c-41ec9f598fd7",
+      "name": "Update Airtable - School Error",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#vp-internal-sales"
+        },
+        "text": "=⚠️ School Invite Error\n\n**Contact:** {{ $('Get Contact Details').item.json.properties.firstname }} {{ $('Get Contact Details').item.json.properties.lastname }}\n**Email:** {{ $('Get Contact Details').item.json.properties.email }}\n**Error:** {{ $('Invite to School Community').item.json.error || $('Invite to School Community').item.json.message || 'Unknown error occurred' }}",
+        "otherOptions": {}
+      },
+      "id": "6f15e08e-bcdf-4751-a8fd-57dd887ca97c",
+      "name": "Send Slack Alert - School Error",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "webhookId": "<REDACTED_WEBHOOK_ID>",
+      "credentials": {
+        "slackApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "deal",
+        "operation": "update",
+        "dealId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Get Associated Deal').item.json.id }}"
+        },
+        "updateFields": {
+          "customPropertiesUi": {
+            "customPropertiesValues": [
+              {
+                "property": "<__PLACEHOLDER_VALUE__Airtable_Custom_Property_Name__>",
+                "value": "={{ $('Upsert to Airtable').item.json.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "75aabe51-5980-4ec0-9f08-6ee5fd03d6cd",
+      "name": "Update HubSpot Deal with Airtable ID",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Base ID from Upsert to Airtable node__>"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Table ID from Upsert to Airtable node__>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Upsert to Airtable').item.json.id }}",
+            "Status": "HubSpot Updated"
+          }
+        },
+        "options": {}
+      },
+      "id": "ab5de16a-d642-4bb0-acf4-438432492bb0",
+      "name": "Update Airtable - HubSpot Updated",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the phone number from the input item\nconst phoneNumber = $input.item.json.phone || '';\n\n// Remove all non-digit characters\nconst formattedPhone = phoneNumber.replace(/\\D/g, '');\n\n// Return the formatted phone number\nreturn {\n  json: {\n    formattedPhone: formattedPhone\n  }\n};"
+      },
+      "id": "421f5af7-61fb-4d9e-a654-eecc39d2612b",
+      "name": "Format Phone Number",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "identifierType": "email",
+        "idValue": "={{ $('Get Contact Details').item.json.properties.email }}",
+        "additionalFields": {
+          "name": "={{ $('Get Contact Details').item.json.properties.firstname }} {{ $('Get Contact Details').item.json.properties.lastname }}",
+          "phone": "={{ $('Format Phone Number').item.json.formattedPhone }}"
+        },
+        "customAttributesUi": {
+          "customAttributesValues": [
+            {
+              "name": "city",
+              "value": "={{ $('Get Contact Details').item.json.properties.city }}"
+            },
+            {
+              "name": "state",
+              "value": "={{ $('Get Contact Details').item.json.properties.state }}"
+            },
+            {
+              "name": "zip",
+              "value": "={{ $('Get Contact Details').item.json.properties.zip }}"
+            },
+            {
+              "name": "program_tier",
+              "value": "={{ $('Get Associated Deal').item.json.properties.program_tier }}"
+            }
+          ]
+        }
+      },
+      "id": "a764b942-9014-4abc-86cb-38680bdff718",
+      "name": "Create Intercom Contact",
+      "type": "n8n-nodes-base.intercom",
+      "typeVersion": 1,
+      "position": [
+        672,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $('Create Intercom Contact').item.json.error }}",
+              "operator": {
+                "type": "object",
+                "operation": "notExists"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "dd5579ab-7b0d-40cb-95f3-3b1e75f8c78a",
+      "name": "Check Intercom Success",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Base ID from Upsert to Airtable node__>"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Table ID from Upsert to Airtable node__>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Upsert to Airtable').item.json.id }}",
+            "Error Message": "={{ $('Create Intercom Contact').item.json.error || $('Create Intercom Contact').item.json.message || 'Intercom contact creation failed' }}",
+            "Failed Step": "Intercom"
+          }
+        },
+        "options": {}
+      },
+      "id": "ba44da2b-be85-45ba-848c-106670bd90c4",
+      "name": "Update Airtable - Intercom Error",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#vp-internal-sales"
+        },
+        "text": "=⚠️ Intercom Contact Creation Failed\n\nContact Name: {{ $('Get Contact Details').item.json.properties.firstname }} {{ $('Get Contact Details').item.json.properties.lastname }}\nEmail: {{ $('Get Contact Details').item.json.properties.email }}\nError: {{ $('Create Intercom Contact').item.json.error || 'Unknown error occurred' }}\n\nPlease review and create the contact manually in Intercom.",
+        "otherOptions": {}
+      },
+      "id": "bed20326-fc62-49ff-aaeb-33059652a0b8",
+      "name": "Send Slack Alert - Intercom Error",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        96
+      ],
+      "webhookId": "<REDACTED_WEBHOOK_ID>",
+      "credentials": {
+        "slackApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Base ID from Upsert to Airtable node__>"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__Table ID from Upsert to Airtable node__>"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Upsert to Airtable').item.json.id }}",
+            "Status": "Onboarded-Awaiting Leads"
+          }
+        },
+        "options": {}
+      },
+      "id": "f80a0841-e66f-4c06-a1c2-78acd15cb20a",
+      "name": "Update Airtable - Onboarded",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#vp-internal-sales"
+        },
+        "text": "=✅ Student successfully onboarded!\n\nContact: {{ $('Get Contact Details').item.json.properties.firstname }} {{ $('Get Contact Details').item.json.properties.lastname }}\nEmail: {{ $('Get Contact Details').item.json.properties.email }}\n\nAll systems updated successfully.",
+        "otherOptions": {}
+      },
+      "id": "fd2909a8-c890-4ffd-8cfa-209b3ace88d0",
+      "name": "Send Slack Success Message",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        288
+      ],
+      "webhookId": "<REDACTED_WEBHOOK_ID>",
+      "credentials": {
+        "slackApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Contact Added to List 480": {
+      "main": [
+        [
+          {
+            "node": "Get Contact Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Contact Details": {
+      "main": [
+        [
+          {
+            "node": "Get Associated Deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Associated Deal": {
+      "main": [
+        [
+          {
+            "node": "Upsert to Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert to Airtable": {
+      "main": [
+        [
+          {
+            "node": "Invite to School Community",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invite to School Community": {
+      "main": [
+        [
+          {
+            "node": "Check School Invite Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check School Invite Success": {
+      "main": [
+        [
+          {
+            "node": "Update HubSpot Deal with Airtable ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Airtable - School Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Airtable - School Error": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert - School Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update HubSpot Deal with Airtable ID": {
+      "main": [
+        [
+          {
+            "node": "Update Airtable - HubSpot Updated",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Airtable - HubSpot Updated": {
+      "main": [
+        [
+          {
+            "node": "Format Phone Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Phone Number": {
+      "main": [
+        [
+          {
+            "node": "Create Intercom Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Intercom Contact": {
+      "main": [
+        [
+          {
+            "node": "Check Intercom Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Intercom Success": {
+      "main": [
+        [
+          {
+            "node": "Update Airtable - Onboarded",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Airtable - Intercom Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Airtable - Intercom Error": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert - Intercom Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Airtable - Onboarded": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Success Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
